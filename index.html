@@ -1,37 +1,86 @@
 
 <!DOCTYPE html>
 <html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WOFF 実験室</title>
-  <style>
-    body {
-      font-family: sans-serif;
-      padding: 30px;
-      background: #f4f7fa;
-      text-align: center;
-    }
-    button {
-      padding: 14px 24px;
-      background: #1769aa;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-  <h1>🧪 WOFF 実験室</h1>
-  <p>GitHub Pages の公開テストです。</p>
-  <button onclick="hello()">押してみる</button>
 
-  <script>
-    function hello() {
-      alert("JavaScript が動きました！");
-    }
-  </script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>WOFF実験室</title>
+
+    <!-- WOFF SDK -->
+    <script charset="utf-8"
+        src="https://static.worksmobile.net/static/wm/woff/edge/3.7.4/sdk.js">
+    </script>
+</head>
+
+<body>
+
+    <h1>WOFF実験室 🔬</h1>
+
+    <p id="message">初期化中...</p>
+
+    <pre id="result"></pre>
+
+    <button id="closeButton" hidden>閉じる</button>
+
+    <script>
+        const WOFF_ID = "8diw1TiBS_QuXkaoe8Y-Ow";
+
+        const message = document.getElementById("message");
+        const result = document.getElementById("result");
+        const closeButton = document.getElementById("closeButton");
+
+        window.addEventListener("load", async () => {
+
+            try {
+
+                // ① WOFF初期化
+                await woff.init({
+                    woffId: WOFF_ID
+                });
+
+                message.textContent = "初期化成功！";
+
+                // ② 実行環境を確認
+                if (!woff.isInClient()) {
+                    message.textContent =
+                        "LINE WORKSのスマホアプリから開いてください";
+                    return;
+                }
+
+                // ③ ユーザー情報取得
+                const profile = await woff.getProfile();
+
+                // ④ 取得結果を表示
+                message.textContent =
+                    profile.displayName + " さん、こんにちは！";
+
+                result.textContent =
+                    JSON.stringify(profile, null, 2);
+
+                closeButton.hidden = false;
+
+            } catch (error) {
+
+                message.textContent = "エラー発生";
+
+                result.textContent =
+                    (error.code || "") + "\n" +
+                    (error.message || String(error));
+
+            }
+
+        });
+
+        // ⑤ WOFFを閉じる
+        closeButton.addEventListener("click", () => {
+            woff.closeWindow();
+        });
+
+    </script>
+
 </body>
+
 </html>
-  
