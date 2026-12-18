@@ -27,58 +27,63 @@
 
     <script>
         const WOFF_ID = "8diw1TiBS_QuXkaoe8Y-Ow";
-
         const message = document.getElementById("message");
         const result = document.getElementById("result");
         const closeButton = document.getElementById("closeButton");
 
         window.addEventListener("load", async () => {
-
+        
             try {
-
+        
                 // ① WOFF初期化
                 await woff.init({
                     woffId: WOFF_ID
                 });
-
+        
                 message.textContent = "初期化成功！";
-
-                // ② 実行環境を確認
-                if (!woff.isInClient()) {
-                    message.textContent =
-                        "LINE WORKSのスマホアプリから開いてください";
+        
+                // ② ログイン状態を確認
+                if (!woff.isLoggedIn()) {
+                    message.textContent = "ログイン画面へ移動します";
+                    woff.login();
                     return;
                 }
-
+        
                 // ③ ユーザー情報取得
                 const profile = await woff.getProfile();
-
+        
                 // ④ 取得結果を表示
                 message.textContent =
                     profile.displayName + " さん、こんにちは！";
-
-                result.textContent =
-                    JSON.stringify(profile, null, 2);
-
-                closeButton.hidden = false;
-
+        
+                result.textContent = JSON.stringify({
+                    displayName: profile.displayName,
+                    userId: profile.userId,
+                    domainId: profile.domainId,
+                    isInClient: woff.isInClient(),
+                    isLoggedIn: woff.isLoggedIn(),
+                    os: woff.getOS(),
+                    sdkVersion: woff.getVersion()
+                }, null, 2);
+        
+                // ⑤ スマホ版のみ閉じるボタンを表示
+                closeButton.hidden = !woff.isInClient();
+        
             } catch (error) {
-
+        
                 message.textContent = "エラー発生";
-
+        
                 result.textContent =
                     (error.code || "") + "\n" +
                     (error.message || String(error));
-
+        
             }
-
+        
         });
-
-        // ⑤ WOFFを閉じる
+        
         closeButton.addEventListener("click", () => {
             woff.closeWindow();
         });
-
     </script>
 
 </body>
