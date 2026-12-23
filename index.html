@@ -45,7 +45,9 @@
                 // ② ログイン状態を確認
                 if (!woff.isLoggedIn()) {
                     message.textContent = "ログイン画面へ移動します";
-                    woff.login();
+					woff.login({
+						scope: "openid profile"
+    				});	
                     return;
                 }
         
